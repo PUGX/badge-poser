@@ -30,7 +30,7 @@ final class ComposerLockController extends AbstractBadgeController
      *
      * @throws \InvalidArgumentException
      * @throws \UnexpectedValueException
-     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface
      */
     public function composerLock(
         Request $request,

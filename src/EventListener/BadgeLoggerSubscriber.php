@@ -4,6 +4,7 @@ namespace App\EventListener;
 
 use App\Event\BadgeEvent;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
@@ -13,7 +14,7 @@ final class BadgeLoggerSubscriber implements EventSubscriberInterface
      * BadgeLoggerSubscriber constructor.
      * https://symfony.com/doc/current/logging/channels_handlers.html#configure-additional-channels-without-tagged-services.
      */
-    public function __construct(private readonly LoggerInterface $badgesLogger, private array $badgeEventData = [])
+    public function __construct(#[Target('badges.logger')] private readonly LoggerInterface $badgesLogger, private array $badgeEventData = [])
     {
     }
 
@@ -32,7 +33,7 @@ final class BadgeLoggerSubscriber implements EventSubscriberInterface
 
     public function onKernelResponse(ResponseEvent $event): void
     {
-        if (!$this->isABadgeController($event->getRequest()->get('_controller'))) {
+        if (!$this->isABadgeController($event->getRequest()->attributes->get('_controller'))) {
             return;
         }
 

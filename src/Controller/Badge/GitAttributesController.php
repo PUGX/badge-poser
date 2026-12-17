@@ -22,7 +22,7 @@ final class GitAttributesController extends AbstractBadgeController
 {
     /**
      * @throws \InvalidArgumentException
-     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface
      */
     public function gitAttributes(
         Request $request,

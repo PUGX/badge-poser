@@ -1,10 +1,10 @@
 monolog:
     channels:
+        - badges
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
 
 when@dev:
     monolog:
-        channels: [ 'badges' ]
         handlers:
             badges:
                 level:    info
@@ -47,7 +47,6 @@ when@test:
 
 when@prod:
     monolog:
-        channels: [ 'badges' ]
         handlers:
             badges:
                 level:    info

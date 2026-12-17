@@ -1,31 +1,169 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Parameter \\#1 \\$className of method PHPUnit\\\\Framework\\\\TestCase\\:\\:getMockBuilder\\(\\) expects class\\-string\\<mixed\\>, string given\\.$#"
+			message: '#^PHPDoc tag @var with type App\\Badge\\Model\\Package is not subtype of native type string\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: src/Badge/Infrastructure/Package/PackageRepository.php
+
+		-
+			message: '#^Possibly invalid array key type float\|int\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: src/Badge/Service/TextNormalizer.php
+
+		-
+			message: '#^Method App\\Service\\SnippetGenerator\:\:generateMarkdown\(\) has Exception in PHPDoc @throws tag but it''s not thrown\.$#'
+			identifier: throws.unusedType
+			count: 1
+			path: src/Service/SnippetGenerator.php
+
+		-
+			message: '#^Call to an undefined method App\\Badge\\Model\\PackageRepositoryInterface\|PHPUnit\\Framework\\MockObject\\MockObject\:\:method\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: tests/Badge/Model/UseCase/CreateCircleCiBadgeTest.php
+
+		-
+			message: '#^Call to an undefined method App\\Service\\CircleCiClientInterface\|PHPUnit\\Framework\\MockObject\\MockObject\:\:expects\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Badge/Model/UseCase/CreateCircleCiBadgeTest.php
+
+		-
+			message: '#^Parameter \#1 \$type of method PHPUnit\\Framework\\TestCase\:\:createMock\(\) expects class\-string\<mixed\>, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: tests/Badge/Model/UseCase/CreateCircleCiBadgeTest.php
 
 		-
-			message: "#^Unable to resolve the template type T in call to method PHPUnit\\\\Framework\\\\TestCase\\:\\:getMockBuilder\\(\\)$#"
+			message: '#^Unable to resolve the template type T in call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\)$#'
+			identifier: argument.templateType
 			count: 1
 			path: tests/Badge/Model/UseCase/CreateCircleCiBadgeTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$className of method PHPUnit\\\\Framework\\\\TestCase\\:\\:getMockBuilder\\(\\) expects class\\-string\\<mixed\\>, string given\\.$#"
-			count: 1
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
 			path: tests/Badge/Model/UseCase/CreateComposerLockBadgeTest.php
 
 		-
-			message: "#^Unable to resolve the template type T in call to method PHPUnit\\\\Framework\\\\TestCase\\:\\:getMockBuilder\\(\\)$#"
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
 			count: 1
-			path: tests/Badge/Model/UseCase/CreateComposerLockBadgeTest.php
+			path: tests/Badge/Model/UseCase/CreateDependentsBadgeTest.php
 
 		-
-			message: "#^Property Symfony\\\\Component\\\\HttpFoundation\\\\Response\\:\\:\\$headers \\(Symfony\\\\Component\\\\HttpFoundation\\\\ResponseHeaderBag\\) does not accept PHPUnit\\\\Framework\\\\MockObject\\\\MockObject&Symfony\\\\Component\\\\HttpFoundation\\\\HeaderBag\\.$#"
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: tests/Badge/Model/UseCase/CreateDownloadsBadgeTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: tests/Badge/Model/UseCase/CreateGitAttributesBadgeTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: tests/Badge/Model/UseCase/CreateLicenseBadgeTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: tests/Badge/Model/UseCase/CreateRequireBadgeTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\TestCase\:\:createMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: tests/Badge/Model/UseCase/CreateSuggestersBadgeTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\MockObject\\MockBuilder\<App\\Badge\\Model\\Package\>\:\:getMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 4
+			path: tests/Badge/Model/UseCase/CreateVersionBadgeTest.php
+
+		-
+			message: '#^Call to an undefined method App\\Service\\GitLabClient\|PHPUnit\\Framework\\MockObject\\MockObject\:\:expects\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Badge/Service/ClientStrategyTest.php
+
+		-
+			message: '#^Property App\\Tests\\Badge\\Service\\ClientStrategyTest\:\:\$gitlabClient \(App\\Service\\GitLabClient\|PHPUnit\\Framework\\MockObject\\MockObject\) is never assigned App\\Service\\GitLabClient so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: tests/Badge/Service/ClientStrategyTest.php
+
+		-
+			message: '#^Property App\\Tests\\Badge\\Service\\ClientStrategyTest\:\:\$gitlabClient \(App\\Service\\GitLabClient\|PHPUnit\\Framework\\MockObject\\MockObject\) is never assigned PHPUnit\\Framework\\MockObject\\MockObject so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: tests/Badge/Service/ClientStrategyTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\MockObject\\MockBuilder\<App\\Service\\GitLabClient\>\:\:getMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: tests/Badge/Service/ClientStrategyTest.php
+
+		-
+			message: '#^Method App\\Tests\\Contributors\\Command\\UpdateCommandTest\:\:getNumbers\(\) should return array\<int, array\<int, string\>\> but returns list\<string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Contributors/Command/UpdateCommandTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Contributors\\\\Model\\\\Contributor'' and App\\Contributors\\Model\\Contributor will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Contributors/Model/ContributorTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertGreaterThan\(\) with 0 and int\<1, max\> will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Contributors/Service/RepositoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Contributors\\\\Model\\\\Contributor'' and App\\Contributors\\Model\\Contributor will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Contributors/Service/RepositoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Event/BadgeEventTest.php
+
+		-
+			message: '#^Return type of call to method PHPUnit\\Framework\\MockObject\\MockBuilder\<App\\Event\\BadgeEvent\>\:\:getMock\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
 			count: 1
 			path: tests/EventListener/BadgeLoggerSubscriberTest.php
 
 		-
-			message: "#^Cannot call method getStatusCode\\(\\) on Symfony\\\\Component\\\\HttpFoundation\\\\Response\\|null\\.$#"
+			message: '#^Cannot call method getStatusCode\(\) on Symfony\\Component\\HttpFoundation\\Response\|null\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: tests/EventListener/BadgeSubscriberTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Contracts\\\\HttpClient\\\\ResponseInterface'' and Symfony\\Contracts\\HttpClient\\ResponseInterface will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/CircleCiClientTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with non\-falsy\-string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/CircleCiClientTest.php

@@ -251,7 +251,7 @@ final class ClientStrategyTest extends TestCase
         $workspaces = $this->getMockBuilder(Workspaces::class)
             ->disableOriginalConstructor()
             ->getMock();
-        $workspaces->method('show')
+        $workspaces->expects($this->once())->method('show')
             ->with($this->repositoryName)
             ->willReturn([
                 'foo' => 'bar',

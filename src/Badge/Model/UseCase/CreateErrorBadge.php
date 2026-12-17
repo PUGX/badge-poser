@@ -14,7 +14,7 @@ namespace App\Badge\Model\UseCase;
 use App\Badge\Model\Badge;
 use App\Badge\Model\BadgeInterface;
 use App\Badge\Model\CacheableBadge;
-use GuzzleHttp\Exception\BadResponseException;
+use Packagist\Api\PackageNotFoundException;
 
 /**
  * Create the 'error' badge with the standard Font and standard Image.
@@ -47,7 +47,7 @@ final class CreateErrorBadge
     private function createBadge(\Throwable $throwable, string $format = Badge::DEFAULT_FORMAT, string $style = Badge::DEFAULT_STYLE): BadgeInterface
     {
         $status = self::ERROR_TEXT_GENERIC;
-        if ($throwable instanceof BadResponseException) {
+        if ($throwable instanceof PackageNotFoundException) {
             $status = self::ERROR_TEXT_CLIENT_BAD_RESPONSE;
         } elseif ($throwable instanceof \UnexpectedValueException) {
             $status = self::ERROR_TEXT_CLIENT_EXCEPTION;
