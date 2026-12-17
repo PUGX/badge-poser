@@ -28,7 +28,7 @@ final readonly class BadgeSubscriber implements EventSubscriberInterface
      */
     public function onKernelException(ExceptionEvent $event): void
     {
-        if (!$this->isABadgeController($event->getRequest()->get('_controller'))) {
+        if (!$this->isABadgeController($event->getRequest()->attributes->get('_controller'))) {
             return;
         }
 

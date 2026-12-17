@@ -3,12 +3,10 @@ parameters:
     paths:
         - src/
         - tests/
-    checkMissingIterableValueType: false
-    checkGenericClassInNonGenericObjectType: false
+    ignoreErrors:
+        - identifier: missingType.iterableValue
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
         constantHassers: false
-    scanDirectories:
-        - var/cache/dev/Symfony/Config
 includes:
     - phpstan-baseline.neon

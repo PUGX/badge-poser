@@ -55,9 +55,6 @@ services:
 
 
     # Vendor services
-    GuzzleHttp\Client: ~
-    GuzzleHttp\ClientInterface: '@GuzzleHttp\Client'
-
     Predis\Client: '@snc_redis.default'
 
     PUGX\Poser\Poser:

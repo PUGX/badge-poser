@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Service\SnippetGeneratorInterface;
-use GuzzleHttp\Exception\BadResponseException;
 use PUGX\Poser\Poser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,10 +19,10 @@ final class SnippetController extends AbstractController
     #[Route('/snippet/all/', name: 'snippet_all')]
     public function all(Request $request, Poser $poser, SnippetGeneratorInterface $generator): JsonResponse
     {
-        $repository = $request->get('repository');
+        $repository = $request->query->get('repository');
         $response = new JsonResponse();
 
-        if (!$this->isValidRepositoryName($repository)) {
+        if (null === $repository || !$this->isValidRepositoryName($repository)) {
             $response->setData(['msg' => 'Package not found. Please check the package name. e.g. (symfony/symfony)']);
             $response->setStatusCode(404);
 
@@ -33,9 +32,6 @@ final class SnippetController extends AbstractController
         try {
             $badges = $generator->generateAllSnippets($poser, $repository);
             $response->setData($badges);
-        } catch (BadResponseException) {
-            $response->setData(['msg' => 'Package not found. Please check the package name. e.g. (symfony/symfony)']);
-            $response->setStatusCode(404);
         } catch (\Exception $e) {
             $response->setData(['msg' => 'Server Error']);
             $response->setStatusCode(500);
@@ -51,12 +47,8 @@ final class SnippetController extends AbstractController
     /**
      * Validates a repository name.
      */
-    private function isValidRepositoryName(?string $repository): bool
+    private function isValidRepositoryName(string $repository): bool
     {
-        if (null === $repository) {
-            return false;
-        }
-
         return 1 === \preg_match('/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?/', $repository);
     }
 }

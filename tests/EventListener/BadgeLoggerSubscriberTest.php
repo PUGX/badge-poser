@@ -7,7 +7,6 @@ use App\EventListener\BadgeLoggerSubscriber;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\HeaderBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -50,15 +49,8 @@ final class BadgeLoggerSubscriberTest extends TestCase
     {
         $kernel = $this->createMock(HttpKernelInterface::class);
 
-        $request = $this->getMockBuilder(Request::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-        $request->method('get')
-            ->with('_controller')
-            ->willReturn('App\Controller\Badge');
-        $request->headers = $this->getMockBuilder(HeaderBag::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $request = Request::create('/p/vendor/package/version');
+        $request->attributes->set('_controller', 'App\Controller\Badge');
 
         $response = $this->createMock(Response::class);
         $response->headers = $this->getMockBuilder(ResponseHeaderBag::class)
@@ -67,8 +59,7 @@ final class BadgeLoggerSubscriberTest extends TestCase
 
         $responseEvent = new ResponseEvent($kernel, $request, 1, $response);
 
-        $request->expects($this->once())->method('getRequestUri');
-        $this->logger->expects($this->once())->method('info');
+        $this->logger->expects($this->once())->method('info')->with('/p/vendor/package/version');
 
         $this->badgeLoggerSubscriber->onKernelResponse($responseEvent);
     }
