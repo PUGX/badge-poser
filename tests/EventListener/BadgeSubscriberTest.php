@@ -7,7 +7,6 @@ use App\Badge\Model\Image;
 use App\Badge\Model\UseCase\CreateErrorBadge;
 use App\Badge\Service\ImageFactory;
 use App\EventListener\BadgeSubscriber;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,8 +19,7 @@ final class BadgeSubscriberTest extends TestCase
 {
     use ProphecyTrait;
 
-    /** @var Request|MockObject */
-    private MockObject $request;
+    private Request $request;
 
     private Image $img;
 
@@ -29,7 +27,7 @@ final class BadgeSubscriberTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->request = $this->createMock(Request::class);
+        $this->request = Request::create('/');
 
         $errorBadge = $this->prophesize(CacheableBadge::class);
 
@@ -51,9 +49,7 @@ final class BadgeSubscriberTest extends TestCase
 
     public function testDontHandleErrorsForNotBadgeControllers(): void
     {
-        $this->request->method('get')
-            ->with('_controller')
-            ->willReturn('notABadgeController');
+        $this->request->attributes->set('_controller', 'notABadgeController');
         $exception = new \Exception('An exception msg');
         $kernel = $this->createMock(HttpKernelInterface::class);
         $event = new ExceptionEvent($kernel, $this->request, 1, $exception);
@@ -69,9 +65,7 @@ final class BadgeSubscriberTest extends TestCase
         $event = new ExceptionEvent($kernel, $this->request, 1, $exception);
         $event->setResponse(new Response($this->img, Response::HTTP_INTERNAL_SERVER_ERROR));
 
-        $this->request->method('get')
-            ->with('_controller')
-            ->willReturn('App\Controller\Badge\ABadgeController');
+        $this->request->attributes->set('_controller', 'App\Controller\Badge\ABadgeController');
 
         $this->badgeSubscriber->onKernelException($event);
         self::assertEquals(500, $event->getResponse()->getStatusCode());

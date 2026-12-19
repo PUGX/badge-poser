@@ -6,18 +6,28 @@ on:
       - '*'
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     strategy:
+      fail-fast: false
       matrix:
-        php-versions: [ '8.4' ]
-        coverage-driver: [ 'pcov' ]
+        php-version: [ '8.4', '8.5', '8.6' ]
+        include:
+          - php-version: '8.4'
+            coverage: true
 
     services:
       redis:
-        image: redis:7.0
+        image: redis:7-alpine
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
@@ -27,41 +37,42 @@ jobs:
           - 6379:6379
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: ${{ matrix.php-versions }}
+        php-version: ${{ matrix.php-version }}
+        extensions: gd
+        tools: composer:v2
+        coverage: ${{ matrix.coverage && 'pcov' || 'none' }}
 
     - name: Validate composer.json and composer.lock
       run: composer validate
 
-    - name: Cache Composer packages
+    - name: Get Composer cache directory
       id: composer-cache
-      uses: actions/cache@v3
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Composer packages
+      uses: actions/cache@v6
       with:
-        path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-${{ hashFiles('composer.lock') }}
         restore-keys: |
-          ${{ runner.os }}-php-
+          ${{ runner.os }}-php-${{ matrix.php-version }}-composer-
 
     - name: Install dependencies
-      uses: php-actions/composer@v6
+      run: composer install --prefer-dist --no-progress
+
+    - name: Install Node
+      uses: actions/setup-node@v7
       with:
-        args: --prefer-dist
-        version: 2
-        php_extensions: gd
-        php_version: 8.4
+        node-version: '24'
+        cache: yarn
 
     - name: Yarn install
-      uses: actions/setup-node@v3
-      with:
-        node-version: '18.17.1'
-    - run: yarn install
-
-    - name: Rebuild sass
-      run: npm rebuild node-sass
+      run: yarn install --frozen-lockfile
 
     - name: Build frontend
       run: yarn build
@@ -79,33 +90,27 @@ jobs:
       run: PHP_CS_FIXER_IGNORE_ENV=1 ./vendor/bin/php-cs-fixer fix --dry-run -v
 
     - name: "Run tests with phpunit/phpunit"
-      run: "bin/phpunit -d memory_limit=-1 --coverage-clover clover.xml"
+      run: bin/phpunit -d memory_limit=-1 ${{ matrix.coverage && '--coverage-clover clover.xml' || '' }}
       env:
         REDIS_HOST: localhost
 
     - name: PHPStan
-      run: ./vendor/bin/phpstan analyse -c phpstan.neon --level=8 "src"
+      run: ./vendor/bin/phpstan analyse --no-progress
 
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
+      if: matrix.coverage
+      uses: codecov/codecov-action@v7
       with:
+        files: clover.xml
         token: ${{ secrets.CODECOV_TOKEN }}
 
   docker:
 
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
-    - name: Check Docker Version
-      run: docker --version
-    - name: Install Latest Docker
-      run: |
-        curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-        sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu  $(lsb_release -cs)  stable"
-        sudo apt-get update --allow-downgrades
-        sudo apt-get install docker-ce=5:24.0.5-1~ubuntu.22.04~jammy --allow-downgrades
     - name: Check Docker Version
       run: docker --version
 

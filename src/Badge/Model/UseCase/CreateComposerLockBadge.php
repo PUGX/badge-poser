@@ -17,8 +17,8 @@ use App\Badge\Model\Package;
 use App\Badge\Model\PackageRepositoryInterface;
 use App\Badge\Service\ClientStrategy;
 use App\Badge\ValueObject\Repository;
-use GuzzleHttp\ClientInterface;
-use GuzzleHttp\RequestOptions;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Create the 'license' image using a generator `Poser`.
@@ -33,8 +33,8 @@ final class CreateComposerLockBadge extends BaseCreatePackagistImage
     private const string LOCK_ERROR = 'checking';
     private const string SUBJECT = '.lock';
     private const string SUBJECT_ERROR = 'Error';
-    private const int TIMEOUT_SECONDS = 8;
-    private const int CONNECT_TIMEOUT_SECONDS = 5;
+    private const int MAX_DURATION_SECONDS = 8;
+    private const int IDLE_TIMEOUT_SECONDS = 5;
 
     private const int TTL_DEFAULT_MAXAGE = CacheableBadge::TTL_ONE_HOUR;
     private const int TTL_DEFAULT_SMAXAGE = CacheableBadge::TTL_ONE_HOUR;
@@ -43,7 +43,7 @@ final class CreateComposerLockBadge extends BaseCreatePackagistImage
 
     public function __construct(
         PackageRepositoryInterface $packageRepository,
-        protected ClientInterface $client,
+        protected HttpClientInterface $client,
         private readonly ClientStrategy $clientStrategy,
     ) {
         parent::__construct($packageRepository);
@@ -52,7 +52,7 @@ final class CreateComposerLockBadge extends BaseCreatePackagistImage
     /**
      * @throws \InvalidArgumentException
      * @throws \UnexpectedValueException
-     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws TransportExceptionInterface
      */
     public function createComposerLockBadge(string $repository, string $format = Badge::DEFAULT_FORMAT, string $style = Badge::DEFAULT_STYLE): CacheableBadge
     {
@@ -70,16 +70,12 @@ final class CreateComposerLockBadge extends BaseCreatePackagistImage
             $this->clientStrategy->getRepositoryPrefix($repositoryInfo, $repo).'/'.
             $package->getDefaultBranch().'/composer.lock',
             [
-                RequestOptions::TIMEOUT => self::TIMEOUT_SECONDS,
-                RequestOptions::CONNECT_TIMEOUT => self::CONNECT_TIMEOUT_SECONDS,
-                RequestOptions::HTTP_ERRORS => false,
+                'timeout' => self::IDLE_TIMEOUT_SECONDS,
+                'max_duration' => self::MAX_DURATION_SECONDS,
             ]
         );
 
-        $status = 500;
-        if (null !== $response) {
-            $status = $response->getStatusCode();
-        }
+        $status = $response->getStatusCode();
 
         $this->text = self::LOCK_ERROR;
         $color = self::COLOR_ERROR;

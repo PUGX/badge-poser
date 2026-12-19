@@ -14,7 +14,7 @@ final class RedisReaderTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $redis->method('__call')
+        $redis->expects($this->once())->method('__call')
             ->with('get', [\sprintf('%s.%s', 'STAT', 'TOTAL')])
             ->willReturn(10);
 
@@ -29,7 +29,7 @@ final class RedisReaderTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $redis->method('__call')
+        $redis->expects($this->once())->method('__call')
             ->with('get', [\sprintf('%s.%s', 'STAT', 'TOTAL')])
             ->willReturn('10');
 
@@ -44,7 +44,7 @@ final class RedisReaderTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $redis->method('__call')
+        $redis->expects($this->once())->method('__call')
             ->with('get', [\sprintf('%s.%s', 'STAT', 'TOTAL')])
             ->willReturn(null);
 
@@ -59,7 +59,7 @@ final class RedisReaderTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $redis->method('__call')
+        $redis->expects($this->once())->method('__call')
             ->with('get', [\sprintf('%s.%s', 'STAT', 'TOTAL')])
             ->willReturn('aString');
 
@@ -79,7 +79,7 @@ final class RedisReaderTest extends TestCase
 
         $total = 10;
 
-        $redis->method('__call')
+        $redis->expects($this->once())->method('__call')
             ->with('get', [\sprintf('%s.%s', $totalKey, $prefixKey)])
             ->willReturn($total);
 

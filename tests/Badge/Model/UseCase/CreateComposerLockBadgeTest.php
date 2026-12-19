@@ -16,12 +16,12 @@ use App\Badge\Model\PackageRepositoryInterface;
 use App\Badge\Model\UseCase\CreateComposerLockBadge;
 use App\Badge\Service\ClientStrategy;
 use App\Badge\ValueObject\Repository;
-use GuzzleHttp\ClientInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
-use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class CreateComposerLockBadgeTest extends TestCase
 {
@@ -29,19 +29,18 @@ final class CreateComposerLockBadgeTest extends TestCase
     private CreateComposerLockBadge $useCase;
     /** @var PackageRepositoryInterface&MockObject */
     private MockObject $repository;
-    /** @var ClientInterface&MockObject */
-    private MockObject $client;
+    private MockHttpClient $client;
 
     protected function setUp(): void
     {
         $this->repository = $this->createMock(PackageRepositoryInterface::class);
-        $this->client = $this->createMock(ClientInterface::class);
+        $this->client = new MockHttpClient();
         $clientStrategy = $this->prophesize(ClientStrategy::class);
 
         $repoUrl = 'https://github.com/user/repository';
         $repositoryInfo = Repository::createFromRepositoryUrl($repoUrl);
         $clientStrategy->getRepositoryPrefix($repositoryInfo, $repoUrl)
-            ->willReturn('');
+            ->willReturn('https://raw.githubusercontent.com/user/repository');
         $this->useCase = new CreateComposerLockBadge($this->repository, $this->client, $clientStrategy->reveal());
     }
 
@@ -62,18 +61,15 @@ final class CreateComposerLockBadgeTest extends TestCase
             ->method('getDefaultBranch')
             ->willReturn('master');
 
-        $response = $this->createMock(ResponseInterface::class);
-        $response->expects($this->once())
-            ->method('getStatusCode')
-            ->willReturn($returnCode);
-
-        $this->client->expects($this->once())
-            ->method('request')
-            ->willReturn($response);
+        $response = new MockResponse('', ['http_code' => $returnCode]);
+        $this->client->setResponseFactory($response);
 
         $repository = 'PUGX/badge-poser';
         $badge = $this->useCase->createComposerLockBadge($repository);
         self::assertEquals($expected, $badge->getStatus());
+        self::assertSame(1, $this->client->getRequestsCount());
+        self::assertSame('HEAD', $response->getRequestMethod());
+        self::assertSame('https://raw.githubusercontent.com/user/repository/master/composer.lock', $response->getRequestUrl());
     }
 
     public function testShouldCreateDefaultBadgeOnError(): void

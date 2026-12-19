@@ -5,7 +5,7 @@ namespace App\Tests\Badge\Model\UseCase;
 use App\Badge\Model\Badge;
 use App\Badge\Model\CacheableBadge;
 use App\Badge\Model\UseCase\CreateErrorBadge;
-use GuzzleHttp\Exception\BadResponseException;
+use Packagist\Api\PackageNotFoundException;
 use PHPUnit\Framework\TestCase;
 
 final class CreateErroreBadgeTest extends TestCase
@@ -23,11 +23,9 @@ final class CreateErroreBadgeTest extends TestCase
         self::assertEquals($expectedBadge, $badge);
     }
 
-    public function testCreateABadClientResponseErrorBadge(): void
+    public function testCreateAPackageNotFoundErrorBadge(): void
     {
-        $badResponseEx = $this->getMockBuilder(BadResponseException::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $badResponseEx = new PackageNotFoundException('The requested package was not found.', 404);
         $format = 'svg';
 
         $createErrorBadge = new CreateErrorBadge();

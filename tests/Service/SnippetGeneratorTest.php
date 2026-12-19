@@ -338,7 +338,7 @@ final class SnippetGeneratorTest extends TestCase
     {
         $routeCollection = $this->getMockBuilder(RouteCollection::class)
             ->getMock();
-        $routeCollection->method('get')
+        $routeCollection->expects($this->once())->method('get')
             ->with('pugx_badge_version_latest')
             ->willReturn(null);
 
@@ -347,6 +347,7 @@ final class SnippetGeneratorTest extends TestCase
         $router->method('getRouteCollection')
             ->willReturn($routeCollection);
         $router
+            ->expects($this->once())
             ->method('generate')
             ->with(
                 'pugx_badge_packagist',
