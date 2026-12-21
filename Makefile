@@ -66,7 +66,7 @@ analyse: ## run php-cs-fixer and phpstan
 
 install_prod: ## install php and node dependencies for production environment
 	- docker compose exec phpfpm composer install --no-ansi --no-dev --no-interaction --no-plugins --no-progress --no-scripts --optimize-autoloader
-	- docker compose run --rm node yarn install --production
+	- docker compose run --rm node yarn install --frozen-lockfile
 
 build_prod: ## build assets for production environment
 	- docker compose run --rm node yarn build

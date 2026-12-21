@@ -17,7 +17,7 @@ RUN curl -O "https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/$(dpkg --pri
 
 # JSBUILDER
 ################################################################################
-FROM node:20.18.1-alpine3.21 AS jsbuilder
+FROM node:24.24.0-alpine3.25 AS jsbuilder
 
 WORKDIR /application
 
